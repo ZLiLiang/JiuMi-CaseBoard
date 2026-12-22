@@ -1,0 +1,26 @@
+name: Enforce Master PR From Dev
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+
+jobs:
+  enforce-pr-from-dev:
+    name: Require PR source branch to be dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR source branch
+        run: |
+          echo "Base branch: ${{ github.base_ref }}"
+          echo "Head branch: ${{ github.head_ref }}"
+          if [ "${{ github.head_ref }}" != "dev" ]; then
+            echo "::error::PRs into master are only allowed from the 'dev' branch (got '${{ github.head_ref }}')."
+            exit 1
+          fi
+          echo "Source branch verified: dev -> master"
