@@ -180,6 +180,16 @@ describe('Offline Chat Screenshot OCR Workbench', () => {
     const previewImg = screen.getByTestId('ocr-preview-image') as HTMLImageElement;
     expect(previewImg.getAttribute('src')).toContain('/api/cases/1/evidence/101/content');
 
+    // Export PDF and Word buttons are wired with active language
+    expect(screen.getByTestId('ocr-export-pdf-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-pdf?lang=zh',
+    );
+    expect(screen.getByTestId('ocr-export-docx-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-docx?lang=zh',
+    );
+
     // Click dialogue card #203 (which belongs to screenshot 102) -> switches active screenshot & highlights red bbox
     const card203 = screen.getByTestId('ocr-message-card-203');
     await user.click(card203);
@@ -280,5 +290,25 @@ describe('Offline Chat Screenshot OCR Workbench', () => {
     expect(screen.queryByTestId('ocr-add-message-toggle')).not.toBeInTheDocument();
     expect(screen.queryByTestId('ocr-rerun-btn-101')).not.toBeInTheDocument();
     expect(screen.queryByTestId('ocr-force-rerun-btn-101')).not.toBeInTheDocument();
+
+    // Viewer can export PDF and Word with active language (zh -> en)
+    expect(screen.getByTestId('ocr-export-pdf-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-pdf?lang=zh',
+    );
+    expect(screen.getByTestId('ocr-export-docx-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-docx?lang=zh',
+    );
+
+    await user.click(screen.getByRole('button', { name: /EN/i }));
+    expect(screen.getByTestId('ocr-export-pdf-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-pdf?lang=en',
+    );
+    expect(screen.getByTestId('ocr-export-docx-btn')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/ocr-docx?lang=en',
+    );
   });
 });
