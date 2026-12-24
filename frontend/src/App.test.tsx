@@ -55,6 +55,11 @@ describe('JiuMi-CaseBoard Walking Skeleton', () => {
           headers: { 'Content-Type': 'application/json' },
         });
       },
+      'GET /api/cases': () =>
+        new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
     });
 
     const user = userEvent.setup();
@@ -73,7 +78,7 @@ describe('JiuMi-CaseBoard Walking Skeleton', () => {
     await user.click(screen.getByRole('button', { name: /^登录$/i }));
 
     expect(await screen.findByRole('link', { name: /案件总览/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /新建案件/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /新建案件录入/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /赔偿计算器/i })).toBeInTheDocument();
   });
 
@@ -88,6 +93,11 @@ describe('JiuMi-CaseBoard Walking Skeleton', () => {
           headers: { 'Content-Type': 'application/json' },
         });
       },
+      'GET /api/cases': () =>
+        new Response(JSON.stringify([]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
       'POST /api/auth/logout': () =>
         new Response(JSON.stringify({ loggedOut: true }), {
           status: 200,

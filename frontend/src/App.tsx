@@ -2,11 +2,11 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { I18nProvider } from './i18n/I18nContext';
+import { CaseWorkspacePage } from './pages/CaseWorkspacePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { NewCasePage } from './pages/NewCasePage';
 import {
-  CaseWorkspacePlaceholderPage,
-  DashboardPlaceholderPage,
-  NewCasePlaceholderPage,
   OcrWorkbenchPlaceholderPage,
   SeverancePlaceholderPage,
 } from './pages/PlaceholderPages';
@@ -34,9 +34,9 @@ function AppRoutes() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route path="/" element={<DashboardPlaceholderPage />} />
-        <Route path="/cases/new" element={<NewCasePlaceholderPage />} />
-        <Route path="/cases/:id" element={<CaseWorkspacePlaceholderPage />} />
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/cases/new" element={<NewCasePage />} />
+        <Route path="/cases/:id" element={<CaseWorkspacePage />} />
         <Route path="/cases/:id/ocr" element={<OcrWorkbenchPlaceholderPage />} />
         <Route path="/severance" element={<SeverancePlaceholderPage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
