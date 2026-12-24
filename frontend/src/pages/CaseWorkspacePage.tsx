@@ -40,6 +40,7 @@ import {
   updateTimelineEvent,
   uploadEvidence,
 } from '../api/cases';
+import { exportCaseBundleUrl } from '../api/exports';
 import { useAuth } from '../auth/AuthContext';
 import { EvidencePreviewModal } from '../components/EvidencePreviewModal';
 import { SeveranceCalculator } from '../components/SeveranceCalculator';
@@ -53,7 +54,7 @@ export function CaseWorkspacePage() {
   const { id } = useParams();
   const caseId = Number(id);
   const { isEditor } = useAuth();
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
 
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -328,17 +329,15 @@ export function CaseWorkspacePage() {
               <span>{t.workspace.ocrWorkbenchBtn}</span>
             </Link>
 
-            {/* Slot for Ticket #6: Export Full Case ZIP */}
-            <button
-              type="button"
-              disabled
+            <a
+              href={exportCaseBundleUrl(caseDetail.id, lang)}
+              download={`${caseDetail.caseNo}_CaseBundle.zip`}
               data-testid="export-zip-slot"
-              title={t.workspace.exportZipComingSoon}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors"
             >
               <FileArchive className="h-4 w-4" />
               <span>{t.workspace.exportZipBtn}</span>
-            </button>
+            </a>
           </div>
         </div>
 

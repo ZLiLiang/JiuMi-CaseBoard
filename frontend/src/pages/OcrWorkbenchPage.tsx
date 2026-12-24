@@ -4,6 +4,8 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  FileDown,
+  FileText,
   Lock,
   Pencil,
   Plus,
@@ -14,6 +16,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { evidenceContentUrl, uploadEvidence, type EvidenceFile, type OcrStatus } from '../api/cases';
+import { exportOcrDocxUrl, exportOcrPdfUrl } from '../api/exports';
 import {
   createOcrMessage,
   deleteOcrMessage,
@@ -90,7 +93,7 @@ export function OcrWorkbenchPage() {
   const { id } = useParams();
   const caseId = Number(id);
   const { isEditor } = useAuth();
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
 
   const [data, setData] = useState<OcrWorkbenchData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -355,13 +358,31 @@ export function OcrWorkbenchPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {hasInFlightOcr && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
               {t.ocr.pollingBadge}
             </span>
           )}
+          <a
+            href={exportOcrPdfUrl(data.caseId, lang)}
+            download={`${data.caseNo}_ChatOcrEvidence.pdf`}
+            data-testid="ocr-export-pdf-btn"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 transition-colors"
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>{t.ocr.exportPdfBtn}</span>
+          </a>
+          <a
+            href={exportOcrDocxUrl(data.caseId, lang)}
+            download={`${data.caseNo}_ChatTranscript.docx`}
+            data-testid="ocr-export-docx-btn"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 transition-colors"
+          >
+            <FileText className="h-3.5 w-3.5 text-indigo-600" />
+            <span>{t.ocr.exportDocxBtn}</span>
+          </a>
           <button
             type="button"
             onClick={() => void loadWorkbench(true)}

@@ -6,6 +6,7 @@ using JiuMiCaseBoard.Api.Domain.Entities;
 using JiuMiCaseBoard.Api.Endpoints;
 using JiuMiCaseBoard.Api.Options;
 using JiuMiCaseBoard.Api.Services;
+using JiuMiCaseBoard.Api.Services.Exports;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
@@ -32,6 +33,12 @@ builder.Services.AddSingleton<IOcrEngine, RapidOcrNetEngine>();
 builder.Services.AddSingleton<IOcrJobQueue, ChannelOcrJobQueue>();
 builder.Services.AddHostedService<OcrBackgroundService>();
 builder.Services.AddSingleton<CaseNumberGenerator>();
+builder.Services.AddSingleton<PdfFontProvider>();
+builder.Services.AddScoped<ExportDataLoader>();
+builder.Services.AddScoped<ChatOcrPdfExporter>();
+builder.Services.AddScoped<ChatTranscriptDocxExporter>();
+builder.Services.AddScoped<CaseSummaryExporter>();
+builder.Services.AddScoped<CaseBundleZipExporter>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -81,6 +88,7 @@ app.MapEvidenceEndpoints();
 app.MapTimelineEndpoints();
 app.MapOcrEndpoints();
 app.MapSeveranceEndpoints();
+app.MapExportEndpoints();
 
 app.Map("/api/{**slug}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");

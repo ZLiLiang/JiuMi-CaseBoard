@@ -243,6 +243,10 @@ describe('Case Intake, Workspace, Timeline & Evidence Archive Flows', () => {
     expect(await screen.findByText('2026-ER-001')).toBeInTheDocument();
     expect(screen.getByTestId('urgent-deadline-badge')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /OCR 工作台/i })).toHaveAttribute('href', '/cases/1/ocr');
+    expect(screen.getByTestId('export-zip-slot')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/bundle.zip?lang=zh',
+    );
 
     // Switch stage to Negotiation
     await user.click(screen.getByRole('button', { name: /协商谈判/i }));
@@ -314,13 +318,21 @@ describe('Case Intake, Workspace, Timeline & Evidence Archive Flows', () => {
     expect(screen.queryByTestId('workspace-upload-input')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /协商谈判/i })).not.toBeInTheDocument();
 
-    // Preview & Download are available for Viewer
+    // Preview, Download, and Full-Case ZIP Export are available for Viewer
     expect(within(docxRow).getByRole('button', { name: /预览/i })).toBeInTheDocument();
     expect(within(docxRow).getByRole('link', { name: /下载/i })).toBeInTheDocument();
+    expect(screen.getByTestId('export-zip-slot')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/bundle.zip?lang=zh',
+    );
 
     // Switch to English
     await user.click(screen.getByRole('button', { name: /EN/i }));
     expect(screen.getByText(/Immutable Evidence Archive/i)).toBeInTheDocument();
     expect(screen.getByText(/Investigation/i)).toBeInTheDocument();
+    expect(screen.getByTestId('export-zip-slot')).toHaveAttribute(
+      'href',
+      '/api/cases/1/exports/bundle.zip?lang=en',
+    );
   });
 });

@@ -188,7 +188,9 @@ export const translations = {
         System: '系统提示',
       },
       pollingBadge: '后台离线识别中，自动刷新...',
-      viewerBanner: '当前为只读视角（Viewer）：可浏览原图、跨图检索与点击红框联动。',
+      viewerBanner: '当前为只读视角（Viewer）：可浏览原图、跨图检索、点击红框联动与导出文档。',
+      exportPdfBtn: '导出图文对照 PDF',
+      exportDocxBtn: '导出 Word 纪要',
     },
     placeholders: {
       dashboardTitle: '案件总览看板',
@@ -451,7 +453,9 @@ export const translations = {
         System: 'System',
       },
       pollingBadge: 'Offline OCR running in background...',
-      viewerBanner: 'Read-only Viewer mode: browse screenshots, search keywords, and click-to-highlight boxes.',
+      viewerBanner: 'Read-only Viewer mode: browse screenshots, search keywords, click-to-highlight boxes, and export documents.',
+      exportPdfBtn: 'Export Side-by-Side PDF',
+      exportDocxBtn: 'Export Word Transcript',
     },
     placeholders: {
       dashboardTitle: 'Overview Dashboard',
