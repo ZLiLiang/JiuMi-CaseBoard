@@ -27,3 +27,11 @@ public enum OcrStatus
     Completed,
     Failed
 }
+
+public enum SpeakerRole
+{
+    HR,
+    Employee,
+    Timestamp,
+    System
+}

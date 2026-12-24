@@ -43,3 +43,11 @@ public sealed class ActiveDirectoryOptions
     public string EditorGroupDn { get; set; } = string.Empty;
     public string ViewerGroupDn { get; set; } = string.Empty;
 }
+
+public sealed class OcrOptions
+{
+    public const string SectionName = "Ocr";
+
+    public string? ModelsDirectory { get; set; }
+    public int NumThreads { get; set; }
+}

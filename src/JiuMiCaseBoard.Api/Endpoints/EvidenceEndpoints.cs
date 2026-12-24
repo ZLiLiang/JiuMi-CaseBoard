@@ -63,6 +63,7 @@ public static class EvidenceEndpoints
             HttpRequest request,
             CaseBoardDbContext db,
             IEvidenceStorage storage,
+            Services.IOcrJobQueue ocrQueue,
             CancellationToken ct) =>
         {
             var caseRecord = await db.Cases.FirstOrDefaultAsync(c => c.Id == caseId, ct);
@@ -150,6 +151,15 @@ public static class EvidenceEndpoints
             await db.SaveChangesAsync(ct);
 
             var dtos = createdEntities.Select(CaseDtoMapper.ToDto).ToList();
+
+            foreach (var entity in createdEntities)
+            {
+                if (entity.IsChatScreenshot)
+                {
+                    await ocrQueue.EnqueueAsync(new Services.OcrJob(caseId, entity.Id, ForceOverwrite: false), ct);
+                }
+            }
+
             return Results.Created($"/api/cases/{caseId}/evidence", dtos);
         })
         .RequireAuthorization(AppPolicies.EditorOnly)
