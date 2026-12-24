@@ -519,7 +519,7 @@ export function CaseWorkspacePage() {
       />
 
       {/* Row 3: Chronological Timeline */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+      <section id="timeline" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-slate-500" />

@@ -64,3 +64,10 @@ public sealed class SeveranceDefaultsOptions
     public bool DefaultApplyTwelveYearCap { get; set; } = true;
     public bool DefaultApplyNoticePayCap { get; set; } = false;
 }
+
+public sealed class DemoSeedOptions
+{
+    public const string SectionName = "DemoSeed";
+
+    public bool AutoSeedOnEmpty { get; set; } = true;
+}

@@ -55,11 +55,27 @@ describe('JiuMi-CaseBoard Walking Skeleton', () => {
           headers: { 'Content-Type': 'application/json' },
         });
       },
-      'GET /api/cases': () =>
-        new Response(JSON.stringify([]), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
+      'GET /api/dashboard': () =>
+        new Response(
+          JSON.stringify({
+            activeCasesCount: 0,
+            urgentDeadlinesCount: 0,
+            closedThisYearCount: 0,
+            totalActiveEstimatedSeverance: 0,
+            stageDistribution: [
+              { stage: 'Intake', count: 0 },
+              { stage: 'Investigation', count: 0 },
+              { stage: 'Negotiation', count: 0 },
+              { stage: 'Arbitration', count: 0 },
+              { stage: 'Closed', count: 0 },
+            ],
+            cases: [],
+          }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
     });
 
     const user = userEvent.setup();
@@ -93,11 +109,27 @@ describe('JiuMi-CaseBoard Walking Skeleton', () => {
           headers: { 'Content-Type': 'application/json' },
         });
       },
-      'GET /api/cases': () =>
-        new Response(JSON.stringify([]), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
+      'GET /api/dashboard': () =>
+        new Response(
+          JSON.stringify({
+            activeCasesCount: 0,
+            urgentDeadlinesCount: 0,
+            closedThisYearCount: 0,
+            totalActiveEstimatedSeverance: 0,
+            stageDistribution: [
+              { stage: 'Intake', count: 0 },
+              { stage: 'Investigation', count: 0 },
+              { stage: 'Negotiation', count: 0 },
+              { stage: 'Arbitration', count: 0 },
+              { stage: 'Closed', count: 0 },
+            ],
+            cases: [],
+          }),
+          {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
       'POST /api/auth/logout': () =>
         new Response(JSON.stringify({ loggedOut: true }), {
           status: 200,

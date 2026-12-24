@@ -35,7 +35,8 @@ public sealed class CaseBoardTestFactory : WebApplicationFactory<Program>, IDisp
             {
                 ["Database:Provider"] = "Sqlite",
                 ["Database:ConnectionString"] = $"Data Source={DbPath}",
-                ["Storage:EvidenceRoot"] = EvidenceRoot
+                ["Storage:EvidenceRoot"] = EvidenceRoot,
+                ["DemoSeed:AutoSeedOnEmpty"] = "false"
             };
 
             foreach (var kv in _extraConfig)

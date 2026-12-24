@@ -91,6 +91,12 @@ public static class DatabaseSetup
             });
             await db.SaveChangesAsync(ct);
         }
+
+        var demoSeed = scope.ServiceProvider.GetService<Services.DemoSeedService>();
+        if (demoSeed is not null)
+        {
+            await demoSeed.EnsureSeededOnFirstBootAsync(ct);
+        }
     }
 
     private static void EnsureSqliteDirectoryExists(string connectionString)

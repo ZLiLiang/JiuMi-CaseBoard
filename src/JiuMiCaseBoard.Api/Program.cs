@@ -23,6 +23,7 @@ builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(Stor
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.SectionName));
 builder.Services.Configure<OcrOptions>(builder.Configuration.GetSection(OcrOptions.SectionName));
 builder.Services.Configure<SeveranceDefaultsOptions>(builder.Configuration.GetSection(SeveranceDefaultsOptions.SectionName));
+builder.Services.Configure<DemoSeedOptions>(builder.Configuration.GetSection(DemoSeedOptions.SectionName));
 
 builder.Services.AddCaseBoardDatabase();
 
@@ -34,6 +35,8 @@ builder.Services.AddSingleton<IOcrJobQueue, ChannelOcrJobQueue>();
 builder.Services.AddHostedService<OcrBackgroundService>();
 builder.Services.AddSingleton<CaseNumberGenerator>();
 builder.Services.AddSingleton<PdfFontProvider>();
+builder.Services.AddSingleton<MockWeChatImageGenerator>();
+builder.Services.AddScoped<DemoSeedService>();
 builder.Services.AddScoped<ExportDataLoader>();
 builder.Services.AddScoped<ChatOcrPdfExporter>();
 builder.Services.AddScoped<ChatTranscriptDocxExporter>();
@@ -89,6 +92,7 @@ app.MapTimelineEndpoints();
 app.MapOcrEndpoints();
 app.MapSeveranceEndpoints();
 app.MapExportEndpoints();
+app.MapDashboardEndpoints();
 
 app.Map("/api/{**slug}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
