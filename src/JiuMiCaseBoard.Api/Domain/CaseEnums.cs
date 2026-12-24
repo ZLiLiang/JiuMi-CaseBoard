@@ -27,3 +27,18 @@ public enum OcrStatus
     Completed,
     Failed
 }
+
+public enum SeveranceMode
+{
+    N,
+    NPlusOne,
+    TwoN,
+    Custom
+}
+
+public enum TenureRoundingRule
+{
+    StatutoryHalfYear,
+    Exact,
+    Ceiling
+}

@@ -9,6 +9,7 @@ public sealed class CaseBoardDbContext(DbContextOptions<CaseBoardDbContext> opti
     public DbSet<CaseRecord> Cases => Set<CaseRecord>();
     public DbSet<TimelineEvent> TimelineEvents => Set<TimelineEvent>();
     public DbSet<EvidenceFile> EvidenceFiles => Set<EvidenceFile>();
+    public DbSet<SeveranceConfig> SeveranceConfigs => Set<SeveranceConfig>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -71,6 +72,13 @@ public sealed class CaseBoardDbContext(DbContextOptions<CaseBoardDbContext> opti
                 .WithMany()
                 .HasForeignKey(x => x.LinkedEvidenceId)
                 .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<SeveranceConfig>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.LocalThreeTimesAvgWageCap).HasPrecision(18, 2);
+            entity.Property(x => x.DefaultRoundingRule).HasConversion<string>().HasMaxLength(32);
         });
     }
 }

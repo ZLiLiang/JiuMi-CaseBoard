@@ -120,6 +120,17 @@ describe('Case Intake, Workspace, Timeline & Evidence Archive Flows', () => {
       if (method === 'GET' && url === '/api/cases/1') {
         return jsonResponse({ ...sampleCaseDetail, employeeName: 'Li Ming' });
       }
+      if (method === 'GET' && url === '/api/severance/config') {
+        return jsonResponse({
+          id: 1,
+          localThreeTimesAvgWageCap: 36000,
+          defaultRoundingRule: 'StatutoryHalfYear',
+          defaultApplyWageCap: true,
+          defaultApplyTwelveYearCap: true,
+          defaultApplyNoticePayCap: false,
+          updatedAt: '2026-12-20T08:00:00Z',
+        });
+      }
       throw new Error(`Unexpected fetch: ${method} ${url}`);
     });
 
@@ -166,6 +177,17 @@ describe('Case Intake, Workspace, Timeline & Evidence Archive Flows', () => {
       }
       if (method === 'GET' && url === '/api/cases/1') {
         return jsonResponse(currentCase);
+      }
+      if (method === 'GET' && url === '/api/severance/config') {
+        return jsonResponse({
+          id: 1,
+          localThreeTimesAvgWageCap: 36000,
+          defaultRoundingRule: 'StatutoryHalfYear',
+          defaultApplyWageCap: true,
+          defaultApplyTwelveYearCap: true,
+          defaultApplyNoticePayCap: false,
+          updatedAt: '2026-12-20T08:00:00Z',
+        });
       }
       if (method === 'PATCH' && url === '/api/cases/1/stage') {
         const body = JSON.parse(String(init?.body ?? '{}'));
@@ -260,6 +282,17 @@ describe('Case Intake, Workspace, Timeline & Evidence Archive Flows', () => {
       }
       if (method === 'GET' && url === '/api/cases/1') {
         return jsonResponse(sampleCaseDetail);
+      }
+      if (method === 'GET' && url === '/api/severance/config') {
+        return jsonResponse({
+          id: 1,
+          localThreeTimesAvgWageCap: 36000,
+          defaultRoundingRule: 'StatutoryHalfYear',
+          defaultApplyWageCap: true,
+          defaultApplyTwelveYearCap: true,
+          defaultApplyNoticePayCap: false,
+          updatedAt: '2026-12-20T08:00:00Z',
+        });
       }
       throw new Error(`Unexpected fetch: ${method} ${url}`);
     });

@@ -20,6 +20,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(DatabaseOptions.SectionName));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.SectionName));
+builder.Services.Configure<SeveranceDefaultsOptions>(builder.Configuration.GetSection(SeveranceDefaultsOptions.SectionName));
 
 builder.Services.AddCaseBoardDatabase();
 
@@ -75,6 +76,7 @@ app.MapAuthEndpoints();
 app.MapCaseEndpoints();
 app.MapEvidenceEndpoints();
 app.MapTimelineEndpoints();
+app.MapSeveranceEndpoints();
 
 app.Map("/api/{**slug}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
