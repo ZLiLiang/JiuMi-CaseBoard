@@ -1,3 +1,5 @@
+using JiuMiCaseBoard.Api.Domain;
+
 namespace JiuMiCaseBoard.Api.Options;
 
 public sealed class DatabaseOptions
@@ -50,4 +52,15 @@ public sealed class OcrOptions
 
     public string? ModelsDirectory { get; set; }
     public int NumThreads { get; set; }
+}
+
+public sealed class SeveranceDefaultsOptions
+{
+    public const string SectionName = "SeveranceDefaults";
+
+    public decimal LocalThreeTimesAvgWageCap { get; set; } = 36000m;
+    public TenureRoundingRule DefaultRoundingRule { get; set; } = TenureRoundingRule.StatutoryHalfYear;
+    public bool DefaultApplyWageCap { get; set; } = true;
+    public bool DefaultApplyTwelveYearCap { get; set; } = true;
+    public bool DefaultApplyNoticePayCap { get; set; } = false;
 }

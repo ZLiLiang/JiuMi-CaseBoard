@@ -74,6 +74,23 @@ public static class DatabaseSetup
             db.UserAccounts.AddRange(hrUser, viewerUser);
             await db.SaveChangesAsync(ct);
         }
+
+        if (!await db.SeveranceConfigs.AnyAsync(ct))
+        {
+            var defaults = scope.ServiceProvider.GetService<IOptions<SeveranceDefaultsOptions>>()?.Value
+                ?? new SeveranceDefaultsOptions();
+
+            db.SeveranceConfigs.Add(new SeveranceConfig
+            {
+                LocalThreeTimesAvgWageCap = defaults.LocalThreeTimesAvgWageCap > 0m ? defaults.LocalThreeTimesAvgWageCap : 36000m,
+                DefaultRoundingRule = defaults.DefaultRoundingRule,
+                DefaultApplyWageCap = defaults.DefaultApplyWageCap,
+                DefaultApplyTwelveYearCap = defaults.DefaultApplyTwelveYearCap,
+                DefaultApplyNoticePayCap = defaults.DefaultApplyNoticePayCap,
+                UpdatedAt = DateTimeOffset.UtcNow
+            });
+            await db.SaveChangesAsync(ct);
+        }
     }
 
     private static void EnsureSqliteDirectoryExists(string connectionString)

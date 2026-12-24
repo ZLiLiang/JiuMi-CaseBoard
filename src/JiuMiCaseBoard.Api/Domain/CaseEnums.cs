@@ -35,3 +35,18 @@ public enum SpeakerRole
     Timestamp,
     System
 }
+
+public enum SeveranceMode
+{
+    N,
+    NPlusOne,
+    TwoN,
+    Custom
+}
+
+public enum TenureRoundingRule
+{
+    StatutoryHalfYear,
+    Exact,
+    Ceiling
+}

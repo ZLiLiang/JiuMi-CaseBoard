@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Archive,
-  Calculator,
   Calendar,
   Check,
   Clock,
@@ -43,6 +42,7 @@ import {
 } from '../api/cases';
 import { useAuth } from '../auth/AuthContext';
 import { EvidencePreviewModal } from '../components/EvidencePreviewModal';
+import { SeveranceCalculator } from '../components/SeveranceCalculator';
 import { useI18n } from '../i18n/I18nContext';
 
 function todayIso(): string {
@@ -387,156 +387,137 @@ export function CaseWorkspacePage() {
         </div>
       )}
 
-      {/* Row 2: Case Summary Card + Severance Calculator Placeholder Slot (Ticket #4) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">{t.workspace.summaryCardTitle}</h2>
-            {isEditor && !editingMeta && (
+      {/* Row 2: Case Summary Card */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900">{t.workspace.summaryCardTitle}</h2>
+          {isEditor && !editingMeta && (
+            <button
+              type="button"
+              onClick={startEditMeta}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>{t.workspace.editCaseBtn}</span>
+            </button>
+          )}
+        </div>
+
+        {editingMeta ? (
+          <form onSubmit={handleSaveMeta} className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                required
+                value={metaName}
+                onChange={(e) => setMetaName(e.target.value)}
+                placeholder={t.intake.employeeName}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              />
+              <input
+                type="text"
+                value={metaCode}
+                onChange={(e) => setMetaCode(e.target.value)}
+                placeholder={t.intake.employeeCode}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              />
+              <input
+                type="text"
+                value={metaDept}
+                onChange={(e) => setMetaDept(e.target.value)}
+                placeholder={t.intake.department}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              />
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                value={metaTenure}
+                onChange={(e) => setMetaTenure(e.target.value)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              />
+              <select
+                value={metaCategory}
+                onChange={(e) => setMetaCategory(e.target.value as CaseCategory)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              >
+                {CASE_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {t.categories[cat]}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="date"
+                value={metaDeadline}
+                onChange={(e) => setMetaDeadline(e.target.value)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+              />
+            </div>
+            <textarea
+              rows={3}
+              value={metaSummary}
+              onChange={(e) => setMetaSummary(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            />
+            <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={startEditMeta}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                onClick={() => setEditingMeta(false)}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 cursor-pointer"
               >
-                <Edit3 className="h-3.5 w-3.5" />
-                <span>{t.workspace.editCaseBtn}</span>
+                {t.workspace.cancelBtn}
               </button>
-            )}
-          </div>
-
-          {editingMeta ? (
-            <form onSubmit={handleSaveMeta} className="space-y-3">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  required
-                  value={metaName}
-                  onChange={(e) => setMetaName(e.target.value)}
-                  placeholder={t.intake.employeeName}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-                <input
-                  type="text"
-                  value={metaCode}
-                  onChange={(e) => setMetaCode(e.target.value)}
-                  placeholder={t.intake.employeeCode}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-                <input
-                  type="text"
-                  value={metaDept}
-                  onChange={(e) => setMetaDept(e.target.value)}
-                  placeholder={t.intake.department}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-                <input
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  value={metaTenure}
-                  onChange={(e) => setMetaTenure(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-                <select
-                  value={metaCategory}
-                  onChange={(e) => setMetaCategory(e.target.value as CaseCategory)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                >
-                  {CASE_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {t.categories[cat]}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="date"
-                  value={metaDeadline}
-                  onChange={(e) => setMetaDeadline(e.target.value)}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                />
-              </div>
-              <textarea
-                rows={3}
-                value={metaSummary}
-                onChange={(e) => setMetaSummary(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditingMeta(false)}
-                  className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 cursor-pointer"
-                >
-                  {t.workspace.cancelBtn}
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
-                >
-                  {t.workspace.saveCaseBtn}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="space-y-4">
-              <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-sm">
-                <div>
-                  <dt className="text-xs text-slate-500">{t.intake.category}</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900">
-                    {t.categories[caseDetail.category]}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-500">{t.intake.tenureYears}</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900">{caseDetail.tenureYears}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-500">{t.intake.keyDeadline}</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900">
-                    {caseDetail.keyDeadline ?? '—'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-slate-500">{t.workspace.estimatedSeverance}</dt>
-                  <dd className="mt-0.5 font-medium text-slate-900">
-                    {caseDetail.estimatedSeverance !== null
-                      ? `¥${caseDetail.estimatedSeverance.toLocaleString()}`
-                      : t.workspace.severanceNotSet}
-                  </dd>
-                </div>
-              </dl>
-
-              <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700 whitespace-pre-wrap border border-slate-100">
-                {caseDetail.summary || '—'}
-              </div>
+              <button
+                type="submit"
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
+              >
+                {t.workspace.saveCaseBtn}
+              </button>
             </div>
-          )}
-        </section>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-sm">
+              <div>
+                <dt className="text-xs text-slate-500">{t.intake.category}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {t.categories[caseDetail.category]}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500">{t.intake.tenureYears}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">{caseDetail.tenureYears}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500">{t.intake.keyDeadline}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {caseDetail.keyDeadline ?? '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500">{t.workspace.estimatedSeverance}</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {caseDetail.estimatedSeverance !== null
+                    ? `¥${caseDetail.estimatedSeverance.toLocaleString()}`
+                    : t.workspace.severanceNotSet}
+                </dd>
+              </div>
+            </dl>
 
-        {/* Slot for Ticket #4: Embedded Severance Calculator Card */}
-        <section
-          data-testid="severance-calculator-slot"
-          className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 flex flex-col justify-between"
-        >
-          <div>
-            <div className="flex items-center gap-2 text-slate-800">
-              <Calculator className="h-4 w-4 text-slate-500" />
-              <h2 className="text-sm font-semibold">{t.workspace.severancePlaceholderTitle}</h2>
+            <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700 whitespace-pre-wrap border border-slate-100">
+              {caseDetail.summary || '—'}
             </div>
-            <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-              {t.workspace.severancePlaceholderDesc}
-            </p>
           </div>
-          <div className="mt-4 pt-4 border-t border-slate-200/80 text-xs text-slate-500 flex items-center justify-between">
-            <span>{t.workspace.estimatedSeverance}</span>
-            <span className="font-semibold text-slate-800">
-              {caseDetail.estimatedSeverance !== null
-                ? `¥${caseDetail.estimatedSeverance.toLocaleString()}`
-                : t.workspace.severanceNotSet}
-            </span>
-          </div>
-        </section>
-      </div>
+        )}
+      </section>
+
+      {/* Row 2b: Embedded Configurable Severance Calculator */}
+      <SeveranceCalculator
+        mode="embedded"
+        caseDetail={caseDetail}
+        onBackfilled={(updated) => setCaseDetail(updated)}
+      />
 
       {/* Row 3: Chronological Timeline */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
