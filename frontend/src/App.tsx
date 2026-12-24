@@ -6,10 +6,8 @@ import { CaseWorkspacePage } from './pages/CaseWorkspacePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NewCasePage } from './pages/NewCasePage';
-import {
-  OcrWorkbenchPlaceholderPage,
-  SeverancePlaceholderPage,
-} from './pages/PlaceholderPages';
+import { OcrWorkbenchPage } from './pages/OcrWorkbenchPage';
+import { SeverancePlaceholderPage } from './pages/PlaceholderPages';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -37,7 +35,7 @@ function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/cases/new" element={<NewCasePage />} />
         <Route path="/cases/:id" element={<CaseWorkspacePage />} />
-        <Route path="/cases/:id/ocr" element={<OcrWorkbenchPlaceholderPage />} />
+        <Route path="/cases/:id/ocr" element={<OcrWorkbenchPage />} />
         <Route path="/severance" element={<SeverancePlaceholderPage />} />
         <Route path="/login" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

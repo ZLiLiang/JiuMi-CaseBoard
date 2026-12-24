@@ -20,13 +20,16 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection(DatabaseOptions.SectionName));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection(StorageOptions.SectionName));
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection(AuthOptions.SectionName));
+builder.Services.Configure<OcrOptions>(builder.Configuration.GetSection(OcrOptions.SectionName));
 
 builder.Services.AddCaseBoardDatabase();
 
 builder.Services.AddScoped<IPasswordHasher<UserAccount>, PasswordHasher<UserAccount>>();
 builder.Services.AddScoped<IAuthProvider, LocalAuthProvider>();
 builder.Services.AddSingleton<IEvidenceStorage, LocalEvidenceStorage>();
-builder.Services.AddSingleton<IOcrEngine, StubOcrEngine>();
+builder.Services.AddSingleton<IOcrEngine, RapidOcrNetEngine>();
+builder.Services.AddSingleton<IOcrJobQueue, ChannelOcrJobQueue>();
+builder.Services.AddHostedService<OcrBackgroundService>();
 builder.Services.AddSingleton<CaseNumberGenerator>();
 
 builder.Services
@@ -75,6 +78,7 @@ app.MapAuthEndpoints();
 app.MapCaseEndpoints();
 app.MapEvidenceEndpoints();
 app.MapTimelineEndpoints();
+app.MapOcrEndpoints();
 
 app.Map("/api/{**slug}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");

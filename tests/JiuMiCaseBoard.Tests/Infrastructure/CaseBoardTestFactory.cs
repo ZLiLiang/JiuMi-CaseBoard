@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace JiuMiCaseBoard.Tests.Infrastructure;
 
@@ -8,17 +9,21 @@ public sealed class CaseBoardTestFactory : WebApplicationFactory<Program>, IDisp
 {
     private readonly string _tempRoot;
     private readonly Dictionary<string, string?> _extraConfig;
+    private readonly Action<IServiceCollection>? _configureServices;
 
     public string TempRoot => _tempRoot;
     public string DbPath => Path.Combine(_tempRoot, "caseboard.db");
     public string EvidenceRoot => Path.Combine(_tempRoot, "evidence");
 
-    public CaseBoardTestFactory(Dictionary<string, string?>? extraConfig = null)
+    public CaseBoardTestFactory(
+        Dictionary<string, string?>? extraConfig = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         _tempRoot = Path.Combine(Path.GetTempPath(), $"jiumi-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempRoot);
         Directory.CreateDirectory(EvidenceRoot);
         _extraConfig = extraConfig ?? new Dictionary<string, string?>();
+        _configureServices = configureServices;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -40,6 +45,11 @@ public sealed class CaseBoardTestFactory : WebApplicationFactory<Program>, IDisp
 
             config.AddInMemoryCollection(overrides);
         });
+
+        if (_configureServices is not null)
+        {
+            builder.ConfigureServices(_configureServices);
+        }
     }
 
     protected override void Dispose(bool disposing)

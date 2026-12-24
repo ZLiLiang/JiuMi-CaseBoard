@@ -9,6 +9,7 @@ public sealed class CaseBoardDbContext(DbContextOptions<CaseBoardDbContext> opti
     public DbSet<CaseRecord> Cases => Set<CaseRecord>();
     public DbSet<TimelineEvent> TimelineEvents => Set<TimelineEvent>();
     public DbSet<EvidenceFile> EvidenceFiles => Set<EvidenceFile>();
+    public DbSet<ChatOcrMessage> ChatOcrMessages => Set<ChatOcrMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -70,6 +71,26 @@ public sealed class CaseBoardDbContext(DbContextOptions<CaseBoardDbContext> opti
             entity.HasOne(x => x.LinkedEvidence)
                 .WithMany()
                 .HasForeignKey(x => x.LinkedEvidenceId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<ChatOcrMessage>(entity =>
+        {
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.SpeakerRole).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.MessageTimeText).HasMaxLength(128);
+            entity.Property(x => x.TextContent).IsRequired();
+            entity.Property(x => x.BboxJson).IsRequired().HasMaxLength(256);
+            entity.HasIndex(x => new { x.CaseId, x.EvidenceFileId, x.SequenceNo });
+
+            entity.HasOne(x => x.Case)
+                .WithMany()
+                .HasForeignKey(x => x.CaseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.EvidenceFile)
+                .WithMany()
+                .HasForeignKey(x => x.EvidenceFileId)
                 .OnDelete(DeleteBehavior.NoAction);
         });
     }
