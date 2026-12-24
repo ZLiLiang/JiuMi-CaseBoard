@@ -49,6 +49,17 @@ public sealed class CaseBoardTestFactory : WebApplicationFactory<Program>, IDisp
         {
             try
             {
+                foreach (var file in Directory.EnumerateFiles(_tempRoot, "*", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        File.SetAttributes(file, FileAttributes.Normal);
+                    }
+                    catch
+                    {
+                        // ignore
+                    }
+                }
                 Directory.Delete(_tempRoot, recursive: true);
             }
             catch
