@@ -1,0 +1,27 @@
+# .NET build artifacts
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.cache
+
+# Local runtime databases & storage
+*.db
+*.db-shm
+*.db-wal
+data/
+evidence/
+exports/
+
+# Frontend dependencies & compiled bundle
+frontend/node_modules/
+frontend/dist/
+src/JiuMiCaseBoard.Api/wwwroot/
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
