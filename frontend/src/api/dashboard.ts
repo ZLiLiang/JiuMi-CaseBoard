@@ -1,4 +1,5 @@
 import type { CaseCategory, CaseStage } from './cases';
+import { parseJsonOrThrow } from './http';
 
 export interface StageCount {
   stage: CaseStage;
@@ -33,20 +34,6 @@ export interface DashboardResponse {
 export interface DemoResetResult {
   casesSeeded: number;
   screenshotsSeeded: number;
-}
-
-async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const data = (await res.json()) as { error?: string };
-      if (data?.error) message = data.error;
-    } catch {
-      // ignore non-JSON error body
-    }
-    throw new Error(message);
-  }
-  return (await res.json()) as T;
 }
 
 export async function getDashboard(): Promise<DashboardResponse> {

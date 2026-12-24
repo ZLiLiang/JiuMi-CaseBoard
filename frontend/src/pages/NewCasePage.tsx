@@ -42,7 +42,7 @@ export function NewCasePage() {
           <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
           <div>
             <h1 className="text-base font-semibold text-amber-900">{t.intake.title}</h1>
-            <p className="mt-1 text-sm text-amber-800">{t.placeholders.viewerRestricted}</p>
+            <p className="mt-1 text-sm text-amber-800">{t.intake.viewerRestricted}</p>
           </div>
         </div>
       </div>

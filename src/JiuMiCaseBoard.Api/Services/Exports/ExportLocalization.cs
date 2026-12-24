@@ -65,6 +65,30 @@ public static class ExportLocalization
         _ => role.ToString()
     };
 
+    public static string SeveranceModeLabel(SeveranceMode mode, ExportLanguage lang) => (mode, lang) switch
+    {
+        (SeveranceMode.N, ExportLanguage.Zh) => "N（法定经济补偿）",
+        (SeveranceMode.NPlusOne, ExportLanguage.Zh) => "N+1（含代通知金）",
+        (SeveranceMode.TwoN, ExportLanguage.Zh) => "2N（违法解除赔偿金）",
+        (SeveranceMode.Custom, ExportLanguage.Zh) => "自定义倍数",
+        (SeveranceMode.N, ExportLanguage.En) => "N (Statutory)",
+        (SeveranceMode.NPlusOne, ExportLanguage.En) => "N+1 (With Notice Pay)",
+        (SeveranceMode.TwoN, ExportLanguage.En) => "2N (Punitive / Unlawful)",
+        (SeveranceMode.Custom, ExportLanguage.En) => "Custom Multiplier",
+        _ => mode.ToString()
+    };
+
+    public static string BreakdownKeyLabel(string key, ExportLanguage lang) => (key, lang) switch
+    {
+        ("statutorySeverance", ExportLanguage.Zh) => "法定经济补偿 / 赔偿金",
+        ("noticePay", ExportLanguage.Zh) => "代通知金（+1）",
+        ("customAdjustment", ExportLanguage.Zh) => "自定义调整项",
+        ("statutorySeverance", ExportLanguage.En) => "Statutory Severance",
+        ("noticePay", ExportLanguage.En) => "Notice Pay (+1)",
+        ("customAdjustment", ExportLanguage.En) => "Custom Adjustment",
+        _ => key
+    };
+
     public static string PageNumber(int current, int total, ExportLanguage lang) =>
         lang == ExportLanguage.En
             ? $"Page {current} / {total}"
@@ -112,7 +136,11 @@ public sealed record ExportLabels(
     string FileSizeCol,
     string ChatScreenshotType,
     string GeneralEvidenceType,
-    string ContinuationSuffix)
+    string ContinuationSuffix,
+    string FieldCol,
+    string ValueCol,
+    string SeveranceModeLabel,
+    string AdjustmentNoteLabel)
 {
     public static readonly ExportLabels Chinese = new(
         OcrPdfTitle: "聊天记录 OCR 图文对照证据汇编",
@@ -152,7 +180,11 @@ public sealed record ExportLabels(
         FileSizeCol: "大小",
         ChatScreenshotType: "聊天截图",
         GeneralEvidenceType: "常规证据",
-        ContinuationSuffix: "（续）");
+        ContinuationSuffix: "（续）",
+        FieldCol: "字段",
+        ValueCol: "内容",
+        SeveranceModeLabel: "计算模式",
+        AdjustmentNoteLabel: "调整备注");
 
     public static readonly ExportLabels English = new(
         OcrPdfTitle: "Side-by-Side Chat OCR Evidence Dossier",
@@ -192,5 +224,9 @@ public sealed record ExportLabels(
         FileSizeCol: "Size",
         ChatScreenshotType: "Chat Screenshot",
         GeneralEvidenceType: "Evidence",
-        ContinuationSuffix: " (cont.)");
+        ContinuationSuffix: " (cont.)",
+        FieldCol: "Field",
+        ValueCol: "Value",
+        SeveranceModeLabel: "Mode",
+        AdjustmentNoteLabel: "Adjustment Note");
 }

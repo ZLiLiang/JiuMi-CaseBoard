@@ -50,25 +50,6 @@ public static class ExportEndpoints
                 fileName);
         });
 
-        group.MapGet("/summary-pdf", async (
-            int caseId,
-            string? lang,
-            ExportDataLoader loader,
-            CaseSummaryExporter exporter,
-            CancellationToken ct) =>
-        {
-            var data = await loader.LoadAsync(caseId, ct);
-            if (data is null)
-            {
-                return Results.NotFound();
-            }
-
-            var exportLang = ExportLocalization.ParseLanguage(lang);
-            var bytes = exporter.GeneratePdf(data, exportLang);
-            var fileName = $"{data.Case.CaseNo}_CaseSummary.pdf";
-            return Results.File(bytes, "application/pdf", fileName);
-        });
-
         group.MapGet("/bundle.zip", async (
             int caseId,
             string? lang,

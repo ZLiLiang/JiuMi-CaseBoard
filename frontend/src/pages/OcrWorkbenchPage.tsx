@@ -305,7 +305,8 @@ export function OcrWorkbenchPage() {
         speakerRole: addRole,
         textContent: addText.trim(),
       });
-      setData((prev) => (prev ? { ...prev, messages: [...prev.messages, created] } : prev));
+      await loadWorkbench(true);
+      setActiveMessageId(created.id);
       setAddText('');
       setShowAddForm(false);
     } catch (err) {

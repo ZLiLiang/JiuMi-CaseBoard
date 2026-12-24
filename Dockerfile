@@ -29,7 +29,8 @@ WORKDIR /app
 
 COPY --from=backend-build /app/publish ./
 
-RUN mkdir -p /app/data /app/evidence /app/exports
+RUN mkdir -p /app/data /app/evidence /app/exports && \
+    chown -R app:app /app/data /app/evidence /app/exports
 
 ENV ASPNETCORE_URLS=http://+:8080 \
     Database__Provider=Sqlite \
@@ -40,5 +41,7 @@ ENV ASPNETCORE_URLS=http://+:8080 \
 
 EXPOSE 8080
 VOLUME ["/app/data", "/app/evidence"]
+
+USER app
 
 ENTRYPOINT ["dotnet", "JiuMiCaseBoard.Api.dll"]

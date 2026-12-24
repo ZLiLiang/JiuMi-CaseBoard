@@ -8,7 +8,8 @@ namespace JiuMiCaseBoard.Api.Services;
 public sealed class LocalEvidenceStorage(IOptions<StorageOptions> options) : IEvidenceStorage
 {
     private readonly string _rootPath = Path.GetFullPath(
-        string.IsNullOrWhiteSpace(options.Value.EvidenceRoot) ? "evidence" : options.Value.EvidenceRoot);
+        string.IsNullOrWhiteSpace(options.Value.EvidenceRoot) ? "evidence" : options.Value.EvidenceRoot)
+        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
     public async Task<StoredEvidenceResult> SaveImmutableAsync(
         string caseNo,
@@ -74,7 +75,8 @@ public sealed class LocalEvidenceStorage(IOptions<StorageOptions> options) : IEv
     public string ResolveAbsolutePath(string storageRelativePath)
     {
         var combined = Path.GetFullPath(Path.Combine(_rootPath, storageRelativePath));
-        if (!combined.StartsWith(_rootPath, StringComparison.Ordinal))
+        var rootWithSep = _rootPath + Path.DirectorySeparatorChar;
+        if (!combined.StartsWith(rootWithSep, StringComparison.Ordinal))
         {
             throw new InvalidOperationException("Invalid storage relative path.");
         }

@@ -60,12 +60,6 @@ public static class AuthEndpoints
             return Results.Ok(new { username, role });
         }).RequireAuthorization();
 
-        group.MapPost("/editor-check", (ClaimsPrincipal user) =>
-        {
-            var role = user.FindFirstValue(ClaimTypes.Role) ?? string.Empty;
-            return Results.Ok(new { ok = true, role });
-        }).RequireAuthorization(AppPolicies.EditorOnly);
-
         return group;
     }
 }

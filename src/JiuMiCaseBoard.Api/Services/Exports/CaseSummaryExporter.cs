@@ -34,7 +34,7 @@ public sealed class CaseSummaryExporter(PdfFontProvider fontProvider)
 
         sb.AppendLine($"## {labels.CaseMetadataSection}");
         sb.AppendLine();
-        sb.AppendLine($"| Field | Value |");
+        sb.AppendLine($"| {labels.FieldCol} | {labels.ValueCol} |");
         sb.AppendLine($"|---|---|");
         sb.AppendLine($"| {labels.CaseNo} | `{c.CaseNo}` |");
         sb.AppendLine($"| {labels.EmployeeName} | {EscapeMd(c.EmployeeName)} |");
@@ -64,10 +64,10 @@ public sealed class CaseSummaryExporter(PdfFontProvider fontProvider)
             if (snapshot is not null)
             {
                 var r = snapshot.Result;
-                sb.AppendLine($"- **Mode**: `{r.Mode}` (x{r.Multiplier.ToString("0.##", CultureInfo.InvariantCulture)}, N={r.EffectiveTenureN.ToString("0.##", CultureInfo.InvariantCulture)})");
+                sb.AppendLine($"- **{labels.SeveranceModeLabel}**: {ExportLocalization.SeveranceModeLabel(r.Mode, lang)} (×{r.Multiplier.ToString("0.##", CultureInfo.InvariantCulture)}, N={r.EffectiveTenureN.ToString("0.##", CultureInfo.InvariantCulture)})");
                 if (!string.IsNullOrWhiteSpace(r.AdjustmentNote))
                 {
-                    sb.AppendLine($"- **Adjustment Note**: {r.AdjustmentNote}");
+                    sb.AppendLine($"- **{labels.AdjustmentNoteLabel}**: {r.AdjustmentNote}");
                 }
                 if (r.BreakdownItems.Count > 0)
                 {
@@ -76,7 +76,7 @@ public sealed class CaseSummaryExporter(PdfFontProvider fontProvider)
                     sb.AppendLine();
                     foreach (var item in r.BreakdownItems)
                     {
-                        sb.AppendLine($"- `{item.Key}`: {item.Formula} = **¥{item.Amount.ToString("N2", CultureInfo.InvariantCulture)}**");
+                        sb.AppendLine($"- **{ExportLocalization.BreakdownKeyLabel(item.Key, lang)}**: {item.Formula} = **¥{item.Amount.ToString("N2", CultureInfo.InvariantCulture)}**");
                     }
                 }
             }
@@ -226,13 +226,14 @@ public sealed class CaseSummaryExporter(PdfFontProvider fontProvider)
             if (snapshot is not null)
             {
                 var r = snapshot.Result;
+                AddWrapped($"{labels.SeveranceModeLabel}: {ExportLocalization.SeveranceModeLabel(r.Mode, lang)} (×{r.Multiplier.ToString("0.##", CultureInfo.InvariantCulture)}, N={r.EffectiveTenureN.ToString("0.##", CultureInfo.InvariantCulture)})", 9f, isMuted: true, spaceAfter: 2f);
                 if (!string.IsNullOrWhiteSpace(r.AdjustmentNote))
                 {
-                    AddWrapped($"Note: {r.AdjustmentNote}", 9f, isMuted: true, spaceAfter: 3f);
+                    AddWrapped($"{labels.AdjustmentNoteLabel}: {r.AdjustmentNote}", 9f, isMuted: true, spaceAfter: 3f);
                 }
                 foreach (var item in r.BreakdownItems)
                 {
-                    AddWrapped($"• {item.Key}: {item.Formula} = ¥{item.Amount.ToString("N2", CultureInfo.InvariantCulture)}", 9f, spaceAfter: 2f);
+                    AddWrapped($"• {ExportLocalization.BreakdownKeyLabel(item.Key, lang)}: {item.Formula} = ¥{item.Amount.ToString("N2", CultureInfo.InvariantCulture)}", 9f, spaceAfter: 2f);
                 }
             }
         }

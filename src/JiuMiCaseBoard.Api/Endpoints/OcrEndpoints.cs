@@ -295,7 +295,7 @@ public static class OcrEndpoints
                     : request.MessageTimeText.Trim(),
                 TextContent = trimmed,
                 Confidence = 1.0,
-                BboxJson = "{\"x\":0,\"y\":0,\"w\":0,\"h\":0}",
+                BboxJson = string.Empty,
                 IsHumanEdited = true,
                 IsDeleted = false
             };

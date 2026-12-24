@@ -1,4 +1,5 @@
 import type { CaseDetail } from './cases';
+import { parseJsonOrThrow } from './http';
 
 export const SEVERANCE_MODES = ['N', 'NPlusOne', 'TwoN', 'Custom'] as const;
 export type SeveranceMode = (typeof SEVERANCE_MODES)[number];
@@ -90,20 +91,6 @@ export const FALLBACK_SEVERANCE_CONFIG: SeveranceConfig = {
   defaultApplyNoticePayCap: false,
   updatedAt: '',
 };
-
-async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const data = (await res.json()) as { error?: string };
-      if (data?.error) message = data.error;
-    } catch {
-      // ignore
-    }
-    throw new Error(message);
-  }
-  return (await res.json()) as T;
-}
 
 export async function getSeveranceConfig(): Promise<SeveranceConfig> {
   const res = await fetch('/api/severance/config', { credentials: 'include' });

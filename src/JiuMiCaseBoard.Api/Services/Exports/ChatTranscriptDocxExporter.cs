@@ -214,6 +214,17 @@ public sealed class ChatTranscriptDocxExporter
             rp.AppendChild(new Bold());
         }
 
-        return new Run(rp, new Text(text) { Space = SpaceProcessingModeValues.Preserve });
+        var run = new Run(rp);
+        var lines = text.Split(["\r\n", "\n"], StringSplitOptions.None);
+        for (var i = 0; i < lines.Length; i++)
+        {
+            if (i > 0)
+            {
+                run.AppendChild(new Break());
+            }
+            run.AppendChild(new Text(lines[i]) { Space = SpaceProcessingModeValues.Preserve });
+        }
+
+        return run;
     }
 }

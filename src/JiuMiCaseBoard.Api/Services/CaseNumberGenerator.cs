@@ -7,7 +7,14 @@ public sealed class CaseNumberGenerator
 {
     private readonly SemaphoreSlim _semaphore = new(1, 1);
 
-    public async Task<string> NextCaseNoAsync(CaseBoardDbContext db, int year, CancellationToken ct = default)
+    public Task<string> NextCaseNoAsync(CaseBoardDbContext db, int year, CancellationToken ct = default) =>
+        ExecuteWithNextCaseNoAsync(db, year, Task.FromResult, ct);
+
+    public async Task<T> ExecuteWithNextCaseNoAsync<T>(
+        CaseBoardDbContext db,
+        int year,
+        Func<string, Task<T>> action,
+        CancellationToken ct = default)
     {
         await _semaphore.WaitAsync(ct);
         try
@@ -29,7 +36,8 @@ public sealed class CaseNumberGenerator
                 }
             }
 
-            return $"{prefix}{maxSeq + 1:D3}";
+            var caseNo = $"{prefix}{maxSeq + 1:D3}";
+            return await action(caseNo);
         }
         finally
         {

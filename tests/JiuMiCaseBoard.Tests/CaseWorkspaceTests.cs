@@ -394,6 +394,69 @@ public class CaseWorkspaceTests
         Assert.Equal(earlierEvent.Id, afterDelete[0].Id);
     }
 
+    [Fact]
+    public void LocalEvidenceStorage_RejectsSiblingPrefixPathTraversal()
+    {
+        var tempBase = Path.Combine(Path.GetTempPath(), $"jiumi_storage_test_{Guid.NewGuid():N}");
+        var rootDir = Path.Combine(tempBase, "evidence");
+        try
+        {
+            Directory.CreateDirectory(rootDir);
+            var storage = new JiuMiCaseBoard.Api.Services.LocalEvidenceStorage(
+                Microsoft.Extensions.Options.Options.Create(
+                    new JiuMiCaseBoard.Api.Options.StorageOptions { EvidenceRoot = rootDir }));
+
+            // Valid child path resolves inside root
+            var valid = storage.ResolveAbsolutePath("2026-ER-001/file.pdf");
+            Assert.StartsWith(Path.GetFullPath(rootDir) + Path.DirectorySeparatorChar, valid, StringComparison.Ordinal);
+
+            // Sibling directory sharing the same prefix must be rejected
+            Assert.Throws<InvalidOperationException>(() => storage.ResolveAbsolutePath("../evidence-other/secret.pdf"));
+            // Parent escape must be rejected
+            Assert.Throws<InvalidOperationException>(() => storage.ResolveAbsolutePath("../secret.pdf"));
+            // Root directory itself must be rejected
+            Assert.Throws<InvalidOperationException>(() => storage.ResolveAbsolutePath("."));
+        }
+        finally
+        {
+            if (Directory.Exists(tempBase))
+            {
+                Directory.Delete(tempBase, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task CreateCase_ConcurrentRequests_GenerateDistinctSequentialCaseNumbers()
+    {
+        using var factory = new CaseBoardTestFactory();
+        using var editor = await CreateAuthenticatedClientAsync(factory, "hr", "hr123");
+
+        const int parallelCount = 10;
+        var tasks = Enumerable.Range(1, parallelCount).Select(i => editor.PostAsJsonAsync("/api/cases", new
+        {
+            employeeName = $"Concurrent Employee {i}",
+            employeeCode = $"EMP-C{i:D3}",
+            tenureYears = 1.5m,
+            department = "R&D",
+            category = "Other",
+            stage = "Intake",
+            summary = $"Concurrent creation test #{i}"
+        })).ToArray();
+
+        var responses = await Task.WhenAll(tasks);
+        var caseNumbers = new List<string>();
+        foreach (var resp in responses)
+        {
+            Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
+            var detail = await resp.Content.ReadFromJsonAsync<CaseDetailPayload>(JsonOpts);
+            Assert.NotNull(detail);
+            caseNumbers.Add(detail!.CaseNo);
+        }
+
+        Assert.Equal(parallelCount, caseNumbers.Distinct(StringComparer.Ordinal).Count());
+    }
+
     private sealed record CaseSummaryPayload(
         int Id,
         string CaseNo,

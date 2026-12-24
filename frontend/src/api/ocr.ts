@@ -1,4 +1,5 @@
 import type { EvidenceFile } from './cases';
+import { parseJsonOrThrow } from './http';
 
 export const SPEAKER_ROLES = ['HR', 'Employee', 'Timestamp', 'System'] as const;
 export type SpeakerRole = (typeof SPEAKER_ROLES)[number];
@@ -48,20 +49,6 @@ export function parseBbox(bboxJson: string): NormalizedBbox | null {
     // ignore malformed bbox
   }
   return null;
-}
-
-async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const data = (await res.json()) as { error?: string };
-      if (data?.error) message = data.error;
-    } catch {
-      // ignore non-JSON
-    }
-    throw new Error(message);
-  }
-  return (await res.json()) as T;
 }
 
 export async function getOcrWorkbench(caseId: number): Promise<OcrWorkbenchData> {

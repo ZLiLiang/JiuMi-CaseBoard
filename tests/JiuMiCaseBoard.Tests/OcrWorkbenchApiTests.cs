@@ -251,6 +251,60 @@ public class OcrWorkbenchApiTests
             new { evidenceFileId = shotAId, speakerRole = "HR", textContent = "hack" })).StatusCode);
     }
 
+    [Fact]
+    public async Task ManualInsert_FollowedByNonForcedRerun_PreservesManualAndAllUneditedOcrMessages()
+    {
+        var fakeEngine = new DeterministicOcrEngine();
+        using var factory = new CaseBoardTestFactory(configureServices: services =>
+        {
+            services.RemoveAll<IOcrEngine>();
+            services.AddSingleton<IOcrEngine>(fakeEngine);
+        });
+
+        using var editor = await CreateAuthenticatedClientAsync(factory, "hr", "hr123");
+
+        var caseId = await CreateCaseAsync(editor);
+
+        var uploaded = await UploadChatScreenshotsAsync(editor, caseId, "shot_insert.png");
+        var shotId = uploaded[0].Id;
+
+        var initial = await WaitUntilAllCompletedAsync(editor, caseId);
+        Assert.Equal(3, initial.Messages.Count); // seq 1 (Timestamp), seq 2 (Employee), seq 3 (HR)
+
+        // Insert a manual message AFTER sequence 1 (shifts OCR #2 -> seq 3, OCR #3 -> seq 4)
+        var insertResp = await editor.PostAsJsonAsync($"/api/cases/{caseId}/ocr/messages", new
+        {
+            evidenceFileId = shotId,
+            speakerRole = "Employee",
+            textContent = "中间手动补录消息",
+            messageTimeText = (string?)null,
+            insertAfterSequenceNo = 1
+        });
+        Assert.Equal(HttpStatusCode.Created, insertResp.StatusCode);
+
+        // Non-forced re-run with updated OCR text "v2"
+        fakeEngine.Suffix = "v2";
+        var rerunResp = await editor.PostAsJsonAsync($"/api/cases/{caseId}/ocr/screenshots/{shotId}/rerun", new
+        {
+            forceOverwrite = false
+        });
+        Assert.Equal(HttpStatusCode.Accepted, rerunResp.StatusCode);
+
+        var afterRerun = await WaitUntilAllCompletedAsync(editor, caseId);
+        var msgs = afterRerun.Messages.Where(m => m.EvidenceFileId == shotId).OrderBy(m => m.SequenceNo).ToList();
+
+        // All 4 messages must be intact: 3 updated OCR messages + 1 manual message at slot 2
+        Assert.Equal(4, msgs.Count);
+        Assert.Equal(new[] { 1, 2, 3, 4 }, msgs.Select(m => m.SequenceNo).ToArray());
+        Assert.Equal("Timestamp", msgs[0].SpeakerRole);
+        Assert.Equal("中间手动补录消息", msgs[1].TextContent);
+        Assert.True(msgs[1].IsHumanEdited);
+        Assert.Equal("员工消息-v2", msgs[2].TextContent);
+        Assert.False(msgs[2].IsHumanEdited);
+        Assert.Equal("HR回复-v2", msgs[3].TextContent);
+        Assert.False(msgs[3].IsHumanEdited);
+    }
+
     private sealed record CaseIdPayload(int Id);
 
     private sealed record EvidenceItemPayload(int Id, string OriginalFileName, string OcrStatus, int SortOrder);

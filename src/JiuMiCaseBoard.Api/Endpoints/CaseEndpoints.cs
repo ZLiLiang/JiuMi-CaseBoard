@@ -68,25 +68,27 @@ public static class CaseEndpoints
             }
 
             var now = DateTimeOffset.UtcNow;
-            var caseNo = await numberGenerator.NextCaseNoAsync(db, now.Year, ct);
-
-            var entity = new CaseRecord
+            var entity = await numberGenerator.ExecuteWithNextCaseNoAsync(db, now.Year, async caseNo =>
             {
-                CaseNo = caseNo,
-                EmployeeName = request.EmployeeName.Trim(),
-                EmployeeCode = request.EmployeeCode?.Trim() ?? string.Empty,
-                TenureYears = request.TenureYears,
-                Department = request.Department?.Trim() ?? string.Empty,
-                Category = request.Category,
-                Stage = request.Stage,
-                KeyDeadline = request.KeyDeadline,
-                Summary = request.Summary?.Trim() ?? string.Empty,
-                CreatedAt = now,
-                UpdatedAt = now
-            };
+                var record = new CaseRecord
+                {
+                    CaseNo = caseNo,
+                    EmployeeName = request.EmployeeName.Trim(),
+                    EmployeeCode = request.EmployeeCode?.Trim() ?? string.Empty,
+                    TenureYears = request.TenureYears,
+                    Department = request.Department?.Trim() ?? string.Empty,
+                    Category = request.Category,
+                    Stage = request.Stage,
+                    KeyDeadline = request.KeyDeadline,
+                    Summary = request.Summary?.Trim() ?? string.Empty,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
 
-            db.Cases.Add(entity);
-            await db.SaveChangesAsync(ct);
+                db.Cases.Add(record);
+                await db.SaveChangesAsync(ct);
+                return record;
+            }, ct);
 
             var detail = await LoadCaseDetailAsync(db, entity.Id, ct);
             return Results.Created($"/api/cases/{entity.Id}", detail);

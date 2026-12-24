@@ -307,14 +307,7 @@ public class ExportApiTests
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
 
-        // Optional convenience summary-pdf endpoint works for both zh and en
-        var summaryPdfResp = await viewer.GetAsync($"/api/cases/{created.Id}/exports/summary-pdf?lang=zh");
-        Assert.Equal(HttpStatusCode.OK, summaryPdfResp.StatusCode);
-        Assert.Equal("application/pdf", summaryPdfResp.Content.Headers.ContentType?.MediaType);
-        var summaryPdfBytes = await summaryPdfResp.Content.ReadAsByteArrayAsync();
-        Assert.StartsWith("%PDF-", Encoding.ASCII.GetString(summaryPdfBytes, 0, 5));
-
-        // Editor downloads zh bundle.zip
+        // Editor downloads zh bundle.zip (includes localized 04_案卷摘要单.pdf and 04_案卷摘要单.md)
         var zhZipResp = await editor.GetAsync($"/api/cases/{created.Id}/exports/bundle.zip?lang=zh");
         Assert.Equal(HttpStatusCode.OK, zhZipResp.StatusCode);
         Assert.Equal("application/zip", zhZipResp.Content.Headers.ContentType?.MediaType);
@@ -334,6 +327,49 @@ public class ExportApiTests
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
         Assert.Equal(filesBefore, filesAfter);
+    }
+
+    [Fact]
+    public void ChatTranscriptDocxExporter_PreservesMultiLineTextWithOpenXmlBreaks()
+    {
+        var exporter = new JiuMiCaseBoard.Api.Services.Exports.ChatTranscriptDocxExporter();
+        var shot = new JiuMiCaseBoard.Api.Domain.Entities.EvidenceFile
+        {
+            Id = 1,
+            OriginalFileName = "multiline.png",
+            Sha256Hash = "abc123",
+            IsChatScreenshot = true
+        };
+        var msg = new JiuMiCaseBoard.Api.Domain.Entities.ChatOcrMessage
+        {
+            Id = 10,
+            EvidenceFileId = 1,
+            SequenceNo = 1,
+            SpeakerRole = JiuMiCaseBoard.Api.Domain.SpeakerRole.Employee,
+            TextContent = "第一行说明\n第二行补充\r\n第三行确认"
+        };
+        var data = new JiuMiCaseBoard.Api.Services.Exports.CaseExportData(
+            Case: new JiuMiCaseBoard.Api.Domain.Entities.CaseRecord
+            {
+                Id = 1,
+                CaseNo = "2026-ER-999",
+                EmployeeName = "测试员工"
+            },
+            ActiveEvidenceFiles: [shot],
+            ChatScreenshots: [shot],
+            MessagesByScreenshotId: new Dictionary<int, IReadOnlyList<JiuMiCaseBoard.Api.Domain.Entities.ChatOcrMessage>> { [1] = [msg] },
+            TimelineEvents: []);
+
+        var docxBytes = exporter.Generate(data, JiuMiCaseBoard.Api.Services.Exports.ExportLanguage.Zh);
+        using var ms = new MemoryStream(docxBytes);
+        using var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(ms, false);
+        var body = doc.MainDocumentPart?.Document?.Body;
+        Assert.NotNull(body);
+        var breaks = body!.Descendants<DocumentFormat.OpenXml.Wordprocessing.Break>().ToList();
+        Assert.Equal(2, breaks.Count);
+        Assert.Contains("第一行说明", body.InnerText);
+        Assert.Contains("第二行补充", body.InnerText);
+        Assert.Contains("第三行确认", body.InnerText);
     }
 
     private static void VerifyZipBundle(byte[] zipBytes, string caseNo, string expectedLang)
@@ -366,19 +402,34 @@ public class ExportApiTests
         var docxText = ExtractDocxText(ReadEntryBytes(ocrDocxEntry!));
         Assert.Contains(caseNo, docxText);
 
-        // Valid Markdown summary with localized headers + verbatim content
+        // Valid Markdown summary with fully localized headers, mode, note, and breakdown labels
         var mdText = Encoding.UTF8.GetString(ReadEntryBytes(summaryMdEntry!));
         Assert.Contains(caseNo, mdText);
         Assert.Contains("李明（演示）", mdText);
         Assert.Contains("首次协商面谈并送达书面说明", mdText);
         Assert.Contains("协商关怀过渡金", mdText);
+        Assert.DoesNotContain("`statutorySeverance`", mdText);
+        Assert.DoesNotContain("`noticePay`", mdText);
+        Assert.DoesNotContain("`customAdjustment`", mdText);
         if (expectedLang == "zh")
         {
             Assert.Contains("员工关系案卷摘要单", mdText);
+            Assert.Contains("| 字段 | 内容 |", mdText);
+            Assert.Contains("**计算模式**: N+1（含代通知金）", mdText);
+            Assert.Contains("**调整备注**: 协商关怀过渡金", mdText);
+            Assert.Contains("法定经济补偿 / 赔偿金", mdText);
+            Assert.Contains("代通知金（+1）", mdText);
+            Assert.Contains("自定义调整项", mdText);
         }
         else
         {
             Assert.Contains("HR Case Summary Sheet", mdText);
+            Assert.Contains("| Field | Value |", mdText);
+            Assert.Contains("**Mode**: N+1 (With Notice Pay)", mdText);
+            Assert.Contains("**Adjustment Note**: 协商关怀过渡金", mdText);
+            Assert.Contains("Statutory Severance", mdText);
+            Assert.Contains("Notice Pay (+1)", mdText);
+            Assert.Contains("Custom Adjustment", mdText);
         }
 
         // Originals in 01_原件只读副本/ (3 active files: 2 duplicate-named notice.pdf + 1 chat_01.png; archived_old.pdf excluded)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import mammoth from 'mammoth';
 import { Download, FileText, ShieldCheck, X } from 'lucide-react';
 import {
@@ -15,13 +16,8 @@ interface EvidencePreviewModalProps {
   onClose: () => void;
 }
 
-function sanitizeMammothHtml(rawHtml: string): string {
-  // Strip any unexpected script/iframe/event-handler attributes for read-only safety
-  return rawHtml
-    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
-    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\son\w+="[^"]*"/gi, '')
-    .replace(/\son\w+='[^']*'/gi, '');
+export function sanitizeMammothHtml(rawHtml: string): string {
+  return DOMPurify.sanitize(rawHtml);
 }
 
 export function EvidencePreviewModal({ caseId, evidence, onClose }: EvidencePreviewModalProps) {

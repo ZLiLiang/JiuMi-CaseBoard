@@ -66,13 +66,23 @@ public class AuthAndAuthorizationTests
     }
 
     [Fact]
-    public async Task EditorCheck_AllowsEditor_ForbidsViewer_RejectsAnonymous()
+    public async Task EditorOnlyEndpoint_AllowsEditor_ForbidsViewer_RejectsAnonymous()
     {
         using var factory = new CaseBoardTestFactory();
+        var payload = new
+        {
+            employeeName = "Auth Check Employee",
+            employeeCode = "EMP-AUTH",
+            tenureYears = 2.0m,
+            department = "HR",
+            category = "Other",
+            stage = "Intake",
+            summary = "Authorization policy verification."
+        };
 
         // Anonymous -> 401
         using var anonClient = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
-        var anonResp = await anonClient.PostAsync("/api/auth/editor-check", null);
+        var anonResp = await anonClient.PostAsJsonAsync("/api/cases", payload);
         Assert.Equal(HttpStatusCode.Unauthorized, anonResp.StatusCode);
 
         // Viewer -> 403
@@ -83,10 +93,10 @@ public class AuthAndAuthorizationTests
         });
         var viewerLogin = await viewerClient.PostAsJsonAsync("/api/auth/login", new { username = "viewer", password = "viewer123" });
         Assert.Equal(HttpStatusCode.OK, viewerLogin.StatusCode);
-        var viewerCheck = await viewerClient.PostAsync("/api/auth/editor-check", null);
+        var viewerCheck = await viewerClient.PostAsJsonAsync("/api/cases", payload);
         Assert.Equal(HttpStatusCode.Forbidden, viewerCheck.StatusCode);
 
-        // Editor -> 200
+        // Editor -> 201 Created
         using var editorClient = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false,
@@ -94,8 +104,8 @@ public class AuthAndAuthorizationTests
         });
         var editorLogin = await editorClient.PostAsJsonAsync("/api/auth/login", new { username = "hr", password = "hr123" });
         Assert.Equal(HttpStatusCode.OK, editorLogin.StatusCode);
-        var editorCheck = await editorClient.PostAsync("/api/auth/editor-check", null);
-        Assert.Equal(HttpStatusCode.OK, editorCheck.StatusCode);
+        var editorCheck = await editorClient.PostAsJsonAsync("/api/cases", payload);
+        Assert.Equal(HttpStatusCode.Created, editorCheck.StatusCode);
     }
 
     private sealed record UserPayload(string Username, string Role);

@@ -69,24 +69,75 @@ public sealed class OcrBackgroundService(
             }
             else
             {
-                var lockedMessages = existingMessages.Where(m => m.IsHumanEdited).ToList();
-                var autoMessages = existingMessages.Where(m => !m.IsHumanEdited).ToList();
+                var orderedExisting = existingMessages
+                    .OrderBy(m => m.SequenceNo)
+                    .ThenBy(m => m.Id)
+                    .ToList();
 
-                if (autoMessages.Count > 0)
+                var lockedOcrBySlot = new Dictionary<int, ChatOcrMessage>();
+                var manualByPrecedingOcrSlot = new Dictionary<int, List<ChatOcrMessage>>();
+                var autoMessagesToRemove = new List<ChatOcrMessage>();
+                var ocrSlot = 0;
+
+                foreach (var msg in orderedExisting)
                 {
-                    db.ChatOcrMessages.RemoveRange(autoMessages);
+                    if (IsManualMessage(msg))
+                    {
+                        if (!manualByPrecedingOcrSlot.TryGetValue(ocrSlot, out var list))
+                        {
+                            list = [];
+                            manualByPrecedingOcrSlot[ocrSlot] = list;
+                        }
+                        list.Add(msg);
+                    }
+                    else
+                    {
+                        ocrSlot++;
+                        if (msg.IsHumanEdited)
+                        {
+                            lockedOcrBySlot[ocrSlot] = msg;
+                        }
+                        else
+                        {
+                            autoMessagesToRemove.Add(msg);
+                        }
+                    }
                 }
 
-                var lockedSequenceNumbers = lockedMessages.Select(m => m.SequenceNo).ToHashSet();
-
-                foreach (var item in clustered)
+                if (autoMessagesToRemove.Count > 0)
                 {
-                    if (lockedSequenceNumbers.Contains(item.SequenceNo))
+                    db.ChatOcrMessages.RemoveRange(autoMessagesToRemove);
+                }
+
+                var merged = new List<ChatOcrMessage>();
+                if (manualByPrecedingOcrSlot.TryGetValue(0, out var leadingManual))
+                {
+                    merged.AddRange(leadingManual);
+                }
+
+                var maxSlot = Math.Max(clustered.Count, ocrSlot);
+                for (var slot = 1; slot <= maxSlot; slot++)
+                {
+                    if (lockedOcrBySlot.TryGetValue(slot, out var lockedOcr))
                     {
-                        continue;
+                        merged.Add(lockedOcr);
+                    }
+                    else if (slot <= clustered.Count)
+                    {
+                        var fresh = ToEntity(job.CaseId, job.EvidenceFileId, clustered[slot - 1]);
+                        db.ChatOcrMessages.Add(fresh);
+                        merged.Add(fresh);
                     }
 
-                    db.ChatOcrMessages.Add(ToEntity(job.CaseId, job.EvidenceFileId, item));
+                    if (manualByPrecedingOcrSlot.TryGetValue(slot, out var trailingManual))
+                    {
+                        merged.AddRange(trailingManual);
+                    }
+                }
+
+                for (var i = 0; i < merged.Count; i++)
+                {
+                    merged[i].SequenceNo = i + 1;
                 }
             }
 
@@ -128,6 +179,10 @@ public sealed class OcrBackgroundService(
             logger.LogError(innerEx, "Failed to persist OCR Failed status for EvidenceFileId={EvidenceFileId}", job.EvidenceFileId);
         }
     }
+
+    private static bool IsManualMessage(ChatOcrMessage message) =>
+        string.IsNullOrWhiteSpace(message.BboxJson) ||
+        message.BboxJson.Equals("{\"x\":0,\"y\":0,\"w\":0,\"h\":0}", StringComparison.Ordinal);
 
     private static ChatOcrMessage ToEntity(int caseId, int evidenceFileId, ClusteredChatMessage item) =>
         new()

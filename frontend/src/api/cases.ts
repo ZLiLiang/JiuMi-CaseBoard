@@ -1,3 +1,5 @@
+import { parseJsonOrThrow } from './http';
+
 export const CASE_STAGES = [
   'Intake',
   'Investigation',
@@ -102,20 +104,6 @@ export interface UpsertTimelinePayload {
   description: string;
   linkedEvidenceId: number | null;
   isUrgent: boolean;
-}
-
-async function parseJsonOrThrow<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const data = (await res.json()) as { error?: string };
-      if (data?.error) message = data.error;
-    } catch {
-      // ignore non-JSON error body
-    }
-    throw new Error(message);
-  }
-  return (await res.json()) as T;
 }
 
 export async function listCases(stage?: CaseStage): Promise<CaseSummary[]> {

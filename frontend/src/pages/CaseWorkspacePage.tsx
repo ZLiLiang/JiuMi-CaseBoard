@@ -1,5 +1,5 @@
 import { type DragEvent, type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   Archive,
@@ -52,6 +52,7 @@ function todayIso(): string {
 
 export function CaseWorkspacePage() {
   const { id } = useParams();
+  const location = useLocation();
   const caseId = Number(id);
   const { isEditor } = useAuth();
   const { lang, t } = useI18n();
@@ -106,6 +107,12 @@ export function CaseWorkspacePage() {
   useEffect(() => {
     void loadDetail();
   }, [loadDetail]);
+
+  useEffect(() => {
+    if (location.hash === '#timeline' && caseDetail) {
+      document.getElementById('timeline')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [location.hash, caseDetail]);
 
   function startEditMeta() {
     if (!caseDetail) return;

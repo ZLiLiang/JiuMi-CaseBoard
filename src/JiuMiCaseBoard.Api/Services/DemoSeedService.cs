@@ -160,6 +160,9 @@ public sealed class DemoSeedService(
             mode: SeveranceMode.N,
             note: "演示测算：合同到期不续签法定 N 补偿已结清");
 
+        var yearStart = new DateTimeOffset(year, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var closedUpdatedAt = now.AddDays(-10) < yearStart ? yearStart : now.AddDays(-10);
+
         var case4 = new CaseRecord
         {
             CaseNo = $"{year}-ER-004",
@@ -174,7 +177,7 @@ public sealed class DemoSeedService(
             SeveranceSnapshotJson = snap4,
             Summary = "固定期限合同到期终止并完成离职交接与经济补偿支付（演示数据），全套签收文件已归档结案。",
             CreatedAt = now.AddDays(-45),
-            UpdatedAt = now.AddDays(-10)
+            UpdatedAt = closedUpdatedAt
         };
 
         db.Cases.AddRange(case1, case2, case3, case4);
@@ -200,7 +203,7 @@ public sealed class DemoSeedService(
                 ContentType = "image/png",
                 IsChatScreenshot = true,
                 OcrStatus = OcrStatus.Completed,
-                SortOrder = i,
+                SortOrder = i + 1,
                 IsArchived = false,
                 UploadedAt = now.AddDays(-6).AddMinutes(i * 10)
             };
@@ -216,7 +219,7 @@ public sealed class DemoSeedService(
                 {
                     CaseId = case1.Id,
                     EvidenceFileId = evidence.Id,
-                    SequenceNo = seq,
+                    SequenceNo = seq + 1,
                     SpeakerRole = bubble.SpeakerRole,
                     MessageTimeText = bubble.MessageTimeText,
                     TextContent = bubble.TextContent,
