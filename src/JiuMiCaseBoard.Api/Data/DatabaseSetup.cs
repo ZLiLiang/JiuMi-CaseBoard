@@ -5,36 +5,55 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
+using Microsoft.Extensions.Options;
+
 namespace JiuMiCaseBoard.Api.Data;
 
 public static class DatabaseSetup
 {
+    public static IServiceCollection AddCaseBoardDatabase(this IServiceCollection services)
+    {
+        services.AddSingleton<SqliteWalConnectionInterceptor>();
+        services.AddDbContext<CaseBoardDbContext>((sp, options) =>
+        {
+            var dbOptions = sp.GetRequiredService<IOptions<DatabaseOptions>>().Value;
+            ConfigureDbContextOptions(sp, options, dbOptions);
+        });
+        return services;
+    }
+
     public static IServiceCollection AddCaseBoardDatabase(
         this IServiceCollection services,
+        DatabaseOptions dbOptions)
+    {
+        services.AddSingleton<SqliteWalConnectionInterceptor>();
+        services.AddDbContext<CaseBoardDbContext>((sp, options) =>
+            ConfigureDbContextOptions(sp, options, dbOptions));
+        return services;
+    }
+
+    private static void ConfigureDbContextOptions(
+        IServiceProvider sp,
+        DbContextOptionsBuilder options,
         DatabaseOptions dbOptions)
     {
         var provider = string.IsNullOrWhiteSpace(dbOptions.Provider) ? "Sqlite" : dbOptions.Provider.Trim();
 
         if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
         {
-            services.AddDbContext<CaseBoardDbContext>(options =>
-                options.UseSqlServer(dbOptions.ConnectionString));
+            options.UseSqlServer(dbOptions.ConnectionString);
         }
         else if (provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
         {
             EnsureSqliteDirectoryExists(dbOptions.ConnectionString);
-            services.AddSingleton<SqliteWalConnectionInterceptor>();
-            services.AddDbContext<CaseBoardDbContext>((sp, options) =>
-                options.UseSqlite(dbOptions.ConnectionString)
-                       .AddInterceptors(sp.GetRequiredService<SqliteWalConnectionInterceptor>()));
+            options.UseSqlite(dbOptions.ConnectionString)
+                   .AddInterceptors(sp.GetRequiredService<SqliteWalConnectionInterceptor>());
         }
         else
         {
             throw new InvalidOperationException(
                 $"Unsupported Database:Provider '{provider}'. Supported values are 'Sqlite' and 'SqlServer'.");
         }
-
-        return services;
     }
 
     public static async Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
